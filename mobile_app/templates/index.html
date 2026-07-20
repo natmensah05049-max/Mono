@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>MONO - Mobile Companion</title>
+    <style>
+        :root {
+            --bg: #0a0a0a;
+            --card: #1a1a1a;
+            --accent: #00ff88;
+            --accent2: #00ccff;
+            --text: #e0e0e0;
+            --text-dim: #888;
+            --danger: #ff4444;
+            --warning: #ffaa00;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 100%);
+            padding: 20px;
+            text-align: center;
+            border-bottom: 1px solid #222;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            background: linear-gradient(90deg, var(--accent), var(--accent2));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 700;
+            letter-spacing: 3px;
+        }
+
+        .status-bar {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 10px;
+            font-size: 12px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 5px;
+        }
+
+        .status-dot.online { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+        .status-dot.offline { background: var(--danger); }
+
+        /* Main Content */
+        .container {
+            padding: 15px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--card);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border: 1px solid #222;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .card:active {
+            transform: scale(0.98);
+        }
+
+        .card-title {
+            font-size: 14px;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Voice Button */
+        .voice-btn {
+            width: 100%;
+            padding: 20px;
+            border-radius: 16px;
+            border: 2px solid var(--accent);
+            background: linear-gradient(135deg, rgba(0,255,136,0.1), rgba(0,204,255,0.1));
+            color: var(--accent);
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: all 0.3s;
+        }
+
+        .voice-btn:active {
+            background: linear-gradient(135deg, rgba(0,255,136,0.2), rgba(0,204,255,0.2));
+            transform: scale(0.98);
+        }
+
+        .voice-btn.listening {
+            animation: pulse 1.5s infinite;
+            border-color: var(--accent2);
+            color: var(--accent2);
+        }
+
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(0,204,255,0.4); }
+            50% { box-shadow: 0 0 20px 10px rgba(0,204,255,0); }
+        }
+
+        /* Chat Area */
+        .chat-area {
+            max-height: 300px;
+            overflow-y: auto;
+            margin-bottom: 15px;
+        }
+
+        .message {
+            padding: 12px 16px;
+            border-radius: 18px;
+            margin-bottom: 10px;
+            max-width: 85%;
+            word-wrap: break-word;
+            font-size: 15px;
+            line-height: 1.4;
+        }
+
+        .message.user {
+            background: linear-gradient(135deg, #1a5f3c, #0d3d26);
+            margin-left: auto;
+            border-bottom-right-radius: 4px;
+        }
+
+        .message.assistant {
+            background: var(--card);
+            border: 1px solid #333;
+            margin-right: auto;
+            border-bottom-left-radius: 4px;
+        }
+
+        /* Input */
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .text-input {
+            flex: 1;
+            background: #222;
+            border: 1px solid #333;
+            border-radius: 12px;
+            padding: 14px 18px;
+            color: var(--text);
+            font-size: 16px;
+            outline: none;
+        }
+
+        .text-input:focus {
+            border-color: var(--accent);
+        }
+
+        .send-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            border: none;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            color: #000;
+            font-size: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Quick Actions Grid */
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .action-btn {
+            background: #222;
+            border: 1px solid #333;
+            border-radius: 12px;
+            padding: 15px 10px;
+            color: var(--text);
+            font-size: 13px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+
+        .action-btn:active {
+            background: #333;
+            transform: scale(0.95);
+        }
+
+        .action-btn .icon {
+            font-size: 24px;
+        }
+
+        /* System Stats */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .stat-item {
+            background: #222;
+            border-radius: 10px;
+            padding: 12px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--accent);
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: var(--text-dim);
+            margin-top: 4px;
+        }
+
+        /* Progress Bar */
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: #222;
+            border-radius: 3px;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 3px;
+            transition: width 0.5s;
+        }
+
+        .progress-fill.cpu { background: linear-gradient(90deg, var(--accent), var(--accent2)); }
+        .progress-fill.ram { background: linear-gradient(90deg, #ffaa00, #ff4444); }
+        .progress-fill.disk { background: linear-gradient(90deg, #00ccff, #0066ff); }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #444;
+            border-radius: 2px;
+        }
+
+        /* Responsive */
+        @media (min-width: 768px) {
+            .container {
+                padding: 30px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>◈ M.O.N.O ◈</h1>
+        <div class="status-bar">
+            <span><span class="status-dot online"></span>Online</span>
+            <span id="connection-status">Connected</span>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Voice Control -->
+        <div class="card">
+            <div class="card-title">🎙️ Voice Control</div>
+            <button class="voice-btn" id="voiceBtn" onclick="toggleVoice()">
+                <span>🎤</span>
+                <span>Hold to Speak</span>
+            </button>
+        </div>
+
+        <!-- Chat -->
+        <div class="card">
+            <div class="card-title">💬 Conversation</div>
+            <div class="chat-area" id="chatArea">
+                <div class="message assistant">Welcome to MONO Mobile! I'm ready to assist you.</div>
+            </div>
+            <div class="input-group">
+                <input type="text" class="text-input" id="textInput" 
+                       placeholder="Type a command..." 
+                       onkeypress="if(event.key==='Enter')sendCommand()">
+                <button class="send-btn" onclick="sendCommand()">➤</button>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="card">
+            <div class="card-title">⚡ Quick Actions</div>
+            <div class="quick-actions">
+                <button class="action-btn" onclick="quickCommand('What is my system status?')">
+                    <span class="icon">💻</span>
+                    <span>System</span>
+                </button>
+                <button class="action-btn" onclick="quickCommand('Take a screenshot')">
+                    <span class="icon">📸</span>
+                    <span>Screenshot</span>
+                </button>
+                <button class="action-btn" onclick="quickCommand('What is the weather?')">
+                    <span class="icon">🌤️</span>
+                    <span>Weather</span>
+                </button>
+                <button class="action-btn" onclick="quickCommand('Play music')">
+                    <span class="icon">🎵</span>
+                    <span>Music</span>
+                </button>
+                <button class="action-btn" onclick="quickCommand('Turn on the lights')">
+                    <span class="icon">💡</span>
+                    <span>Lights</span>
+                </button>
+                <button class="action-btn" onclick="quickCommand('What do you remember about me?')">
+                    <span class="icon">🧠</span>
+                    <span>Memory</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- System Stats -->
+        <div class="card">
+            <div class="card-title">📊 System Monitor</div>
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-value" id="cpuVal">--%</div>
+                    <div class="stat-label">CPU Usage</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill cpu" id="cpuBar" style="width: 0%"></div>
+                    </div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="ramVal">--%</div>
+                    <div class="stat-label">RAM Usage</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill ram" id="ramBar" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Media Control -->
+        <div class="card">
+            <div class="card-title">🎵 Media Control</div>
+            <div class="quick-actions">
+                <button class="action-btn" onclick="spotifyAction('play')">
+                    <span class="icon">▶️</span>
+                    <span>Play</span>
+                </button>
+                <button class="action-btn" onclick="spotifyAction('pause')">
+                    <span class="icon">⏸️</span>
+                    <span>Pause</span>
+                </button>
+                <button class="action-btn" onclick="spotifyAction('next')">
+                    <span class="icon">⏭️</span>
+                    <span>Next</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = window.location.origin;
+        let isListening = false;
+
+        // Voice recognition
+        let recognition = null;
+        if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            recognition = new SpeechRecognition();
+            recognition.continuous = false;
+            recognition.interimResults = false;
+            recognition.lang = 'en-US';
+
+            recognition.onresult = function(event) {
+                const transcript = event.results[0][0].transcript;
+                document.getElementById('textInput').value = transcript;
+                sendCommand();
+            };
+
+            recognition.onerror = function(event) {
+                console.error('Speech recognition error:', event.error);
+                stopListening();
+            };
+
+            recognition.onend = function() {
+                stopListening();
+            };
+        }
+
+        function toggleVoice() {
+            if (!recognition) {
+                alert('Speech recognition not supported on this device');
+                return;
+            }
+
+            if (isListening) {
+                recognition.stop();
+                stopListening();
+            } else {
+                recognition.start();
+                startListening();
+            }
+        }
+
+        function startListening() {
+            isListening = true;
+            const btn = document.getElementById('voiceBtn');
+            btn.classList.add('listening');
+            btn.innerHTML = '<span>🔴</span><span>Listening...</span>';
+        }
+
+        function stopListening() {
+            isListening = false;
+            const btn = document.getElementById('voiceBtn');
+            btn.classList.remove('listening');
+            btn.innerHTML = '<span>🎤</span><span>Hold to Speak</span>';
+        }
+
+        // Send command
+        async function sendCommand() {
+            const input = document.getElementById('textInput');
+            const command = input.value.trim();
+            if (!command) return;
+
+            input.value = '';
+            addMessage(command, 'user');
+
+            try {
+                const response = await fetch(`${API_BASE}/api/command`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({command: command})
+                });
+
+                const data = await response.json();
+                addMessage(data.response || data.error || 'No response', 'assistant');
+            } catch (error) {
+                addMessage('Error: ' + error.message, 'assistant');
+            }
+        }
+
+        function quickCommand(command) {
+            document.getElementById('textInput').value = command;
+            sendCommand();
+        }
+
+        function addMessage(text, sender) {
+            const chatArea = document.getElementById('chatArea');
+            const msg = document.createElement('div');
+            msg.className = `message ${sender}`;
+            msg.textContent = text;
+            chatArea.appendChild(msg);
+            chatArea.scrollTop = chatArea.scrollHeight;
+        }
+
+        // Spotify control
+        async function spotifyAction(action) {
+            try {
+                await fetch(`${API_BASE}/api/spotify`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({action: action})
+                });
+            } catch (error) {
+                console.error('Spotify error:', error);
+            }
+        }
+
+        // Update system stats
+        async function updateStats() {
+            try {
+                const response = await fetch(`${API_BASE}/api/system`);
+                const data = await response.json();
+
+                document.getElementById('cpuVal').textContent = data.cpu_percent + '%';
+                document.getElementById('cpuBar').style.width = data.cpu_percent + '%';
+
+                document.getElementById('ramVal').textContent = data.ram.percent + '%';
+                document.getElementById('ramBar').style.width = data.ram.percent + '%';
+            } catch (error) {
+                console.error('Stats error:', error);
+            }
+        }
+
+        // Update stats every 3 seconds
+        setInterval(updateStats, 3000);
+        updateStats();
+    </script>
+</body>
+</html>
